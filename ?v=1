@@ -1,0 +1,37 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Firebase Debug</title>
+<pre id="log">Starting…</pre>
+<script type="module">
+  const log = (...a) => document.getElementById('log').textContent += '\n' + a.join(' ');
+  // TODO: paste YOUR EXACT firebaseConfig here from Firebase Console
+  const firebaseConfig = {
+    apiKey: "YOUR_KEY",
+    authDomain: "YOUR_PROJECT.firebaseapp.com",
+    projectId: "YOUR_PROJECT",
+    storageBucket: "YOUR_PROJECT.appspot.com",
+    messagingSenderId: "…",
+    appId: "…"
+  };
+
+  import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+  import { getAuth, signInAnonymously } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
+  import { getFirestore, collection, addDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+
+  try {
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    log('Initialized');
+
+    await signInAnonymously(auth);
+    log('Anon signed in');
+
+    await addDoc(collection(db, 'houses'), {
+      lat: 33.8895, lng: -118.1598, note: 'DEBUG', createdAt: serverTimestamp()
+    });
+    log('Write OK ✅');
+  } catch (e) {
+    log('ERROR ❌', e.code || '', e.message || e);
+  }
+</script>
